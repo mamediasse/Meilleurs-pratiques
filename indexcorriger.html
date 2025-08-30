@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composant Carte de Prix Réutilisable</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .pricing-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .pricing-card {
+            width: 300px;
+            background-color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .pricing-card.featured {
+            border: 3px solid #3498db;
+            transform: scale(1.05);
+        }
+
+        .pricing-card.featured::before {
+            content: "POPULAIRE";
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 40px;
+            font-size: 12px;
+            font-weight: bold;
+            transform: rotate(45deg);
+        }
+
+        .pricing-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .pricing-price {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            color: #666;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .pricing-features li:before {
+            content: "✓";
+            color: #27ae60;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-btn {
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .pricing-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .pricing-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Couleurs par défaut */
+        .pricing-card .pricing-price {
+            color: #27ae60;
+        }
+
+        .pricing-card .pricing-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .pricing-card .pricing-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #1f5f8b);
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .pricing-card {
+                width: 90%;
+                margin: 10px auto;
+                padding: 20px;
+            }
+        }
+
+        .demo-section {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="demo-section">
+    <h1>Composant Carte de Prix Réutilisable</h1>
+    <p>Démonstration de cartes de prix générées dynamiquement</p>
+</div>
+
+<div id="pricing-container" class="pricing-container">
+    <!-- Les cartes seront générées ici par JavaScript -->
+</div>
+
+<script>
+/**
+ * Classe pour créer des cartes de prix réutilisables
+ */
+class PricingCard {
+    constructor(options = {}) {
+        this.title = options.title || 'Forfait';
+        this.price = options.price || '0€';
+        this.features = options.features || [];
+        this.buttonText = options.buttonText || 'Choisir ce forfait';
+        this.buttonAction = options.buttonAction || (() => {});
+        this.featured = options.featured || false;
+        this.priceColor = options.priceColor || '#27ae60';
+        this.buttonColor = options.buttonColor || 'linear-gradient(135deg, #3498db, #2980b9)';
+        this.buttonHoverColor = options.buttonHoverColor || 'linear-gradient(135deg, #2980b9, #1f5f8b)';
+    }
+
+    /**
+     * Génère le HTML de la carte de prix
+     */
+    render() {
+        const featuresHTML = this.features.map(feature => `<li>${feature}</li>`).join('');
+        const featuredClass = this.featured ? 'featured' : '';
+        
+        return `
+            <div class="pricing-card ${featuredClass}">
+                <h2 class="pricing-title">${this.title}</h2>
+                <p class="pricing-price" style="color: ${this.priceColor}">${this.price}</p>
+                <ul class="pricing-features">
+                    ${featuresHTML}
+                </ul>
+                <button class="pricing-btn" 
+                        style="background: ${this.buttonColor}"
+                        onmouseover="this.style.background='${this.buttonHoverColor}'"
+                        onmouseout="this.style.background='${this.buttonColor}'"
+                        onclick="handleButtonClick('${this.title}')">
+                    ${this.buttonText}
+                </button>
+            </div>
+        `;
+    }
+
+    /**
+     * Ajoute la carte à un conteneur spécifique
+     */
+    appendTo(containerId) {
+        const container = document.getElementById(containerId);
+        if (container) {
+            container.innerHTML += this.render();
+        }
+    }
+}
+
+/**
+ * Fonction utilitaire pour créer plusieurs cartes facilement
+ */
+function createPricingCards(cardsData, containerId) {
+    const container = document.getElementById(containerId);
+    if (container) {
+        container.innerHTML = '';
+        cardsData.forEach(cardData => {
+            const card = new PricingCard(cardData);
+            card.appendTo(containerId);
+        });
+    }
+}
+
+/**
+ * Gestionnaire d'événements pour les boutons
+ */
+function handleButtonClick(planName) {
+    alert(`Vous avez sélectionné le forfait: ${planName}`);
+    // Ici vous pouvez ajouter votre logique personnalisée
+}
+
+// Démonstration avec différents forfaits
+const pricingPlans = [
+    {
+        title: 'Forfait de base',
+        price: '9,99 €/mois',
+        features: [
+            '1 Go de stockage',
+            'Assistance de base',
+            'Toutes les fonctionnalités principales'
+        ],
+        buttonText: 'Démarrer l\'essai',
+        priceColor: '#27ae60',
+        buttonColor: 'linear-gradient(135deg, #3498db, #2980b9)'
+    },
+    {
+        title: 'Forfait Pro',
+        price: '19,99 €/mois',
+        features: [
+            '10 Go de stockage',
+            'Assistance prioritaire',
+            'Fonctionnalités avancées',
+            'Intégrations API',
+            'Rapports détaillés'
+        ],
+        buttonText: 'Choisir Pro',
+        featured: true,
+        priceColor: '#e74c3c',
+        buttonColor: 'linear-gradient(135deg, #e74c3c, #c0392b)'
+    },
+    {
+        title: 'Forfait Enterprise',
+        price: '49,99 €/mois',
+        features: [
+            'Stockage illimité',
+            'Assistance 24/7',
+            'Toutes les fonctionnalités',
+            'API complète',
+            'Rapports personnalisés',
+            'Gestionnaire de compte dédié'
+        ],
+        buttonText: 'Contactez-nous',
+        priceColor: '#9b59b6',
+        buttonColor: 'linear-gradient(135deg, #9b59b6, #8e44ad)'
+    }
+];
+
+// Génération des cartes au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    createPricingCards(pricingPlans, 'pricing-container');
+});
+</script>
+
+</body>
+</html>
